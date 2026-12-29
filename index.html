@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>4月の値札、貼りつけて印刷するだけ｜食品の消費税1%</title>
+<meta name="description" content="商品名と値段を貼ると、2027年4月からの消費税1%の値札と貼り紙ができます。無料、登録なし。入れた値段は送りません。">
+<meta property="og:title" content="4月の値札、貼りつけて印刷するだけ">
+<meta property="og:description" content="食品の消費税が8%から1%へ。商品名と値段を貼ると、新しい値札と店の貼り紙ができます。無料、登録なし。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://neconeco0306.github.io/nefuda-1percent/">
+<meta property="og:image" content="https://neconeco0306.github.io/nefuda-1percent/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="コロッケ108円の値札が101円に変わる">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23d5121c'/%3E%3Ctext x='8' y='12' font-size='10' font-weight='900' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E1%25%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>4月の値札、<wbr>貼りつけて印刷するだけ。</h1>
+  <p>食品の消費税は、2027年4月1日から8%が1%になります(2029年3月31日まで)。商品名と値段を貼ると、新しい値札と貼り紙ができます。</p>
+</header>
+<main>
+  <section class="in" aria-label="入力">
+    <label class="t" for="list">商品名と値段</label>
+    <p class="h" id="how">1行に1品。Excelの表をそのまま貼れます。<span id="samp">いま入っているのは見本です。</span></p>
+    <textarea id="list" rows="9" spellcheck="false" aria-describedby="how"></textarea>
+    <fieldset id="cols" hidden><legend>どの列が値段ですか</legend><div id="colset"></div></fieldset>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <fieldset id="kinds"><legend>入れた値段は</legend>
+      <label><input type="radio" name="kind" value="base">税抜(本体)</label><label><input type="radio" name="kind" value="in8">今の税込(8%)</label></fieldset>
+    <p class="check" id="check" aria-live="polite"></p>
+    <fieldset id="ten" hidden><legend>10%の品かもしれません</legend><p class="h">お酒や、食品でない物は1%になりません。値札から外しました。1%の品なら印を付けてください。</p><div id="tenset"></div></fieldset>
+    <fieldset><legend>1円未満は(レジと同じ方法)</legend>
+      <label><input type="radio" name="round" value="floor" checked>切り捨て</label><label><input type="radio" name="round" value="round">四捨五入</label><label><input type="radio" name="round" value="ceil">切り上げ</label></fieldset>
+    <fieldset><legend>貼る時期</legend>
+      <label><input type="radio" name="when" value="after" checked>4月1日から</label><label><input type="radio" name="when" value="before">2〜3月に先に貼る</label>
+      <p class="h only-before">4月1日の朝までに貼り替えられないなど、事情がある店だけです。貼り紙も必ず一緒に出してください。</p></fieldset>
+    <fieldset class="only-after"><legend>8%のままの値札は</legend>
+      <label><input type="radio" name="rest" value="none" checked>残らない</label><label><input type="radio" name="rest" value="mixed">一部に残る</label><label><input type="radio" name="rest" value="shelf">棚ごと残る</label>
+      <p class="h">残る店には、その貼り紙を付けます。5月31日までです。</p></fieldset>
+    <fieldset class="only-before"><legend>先に貼る棚は</legend>
+      <label><input type="radio" name="early" value="all" checked>全部1%の値札</label><label><input type="radio" name="early" value="mixed">8%の値札も混ざる</label></fieldset>
+    <fieldset><legend>店内で食べる場所は</legend>
+      <label><input type="radio" name="eat" value="no" checked>ない</label><label><input type="radio" name="eat" value="both">ある(10%の値段も書く)</label><label><input type="radio" name="eat" value="note">ある(貼り紙で知らせる)</label></fieldset>
+    <fieldset><legend>1枚の大きさ</legend>
+      <label><input type="radio" name="size" value="s" checked>名刺サイズ(10枚)</label><label><input type="radio" name="size" value="l">大(4枚)</label></fieldset>
+    <button id="print">値札を印刷する</button>
+    <p class="h">印刷の画面でPDFにも保存できます。入れた値段は、どこにも送りません。</p>
+    <a id="post" target="_blank" rel="noopener" href="https://x.com/intent/post?text=%E9%A3%9F%E5%93%81%E3%81%AE%E6%B6%88%E8%B2%BB%E7%A8%8E%E3%81%8C4%E6%9C%88%E3%81%8B%E3%82%891%25%E3%80%82%E5%95%86%E5%93%81%E5%90%8D%E3%81%A8%E5%80%A4%E6%AE%B5%E3%82%92%E8%B2%BC%E3%82%8B%E3%81%A8%E3%80%81%E6%96%B0%E3%81%97%E3%81%84%E5%80%A4%E6%9C%AD%E3%81%8C%E3%81%A7%E3%81%8D%E3%82%8B%E3%83%9A%E3%83%BC%E3%82%B8%E3%80%82&url=https%3A%2F%2Fneconeco0306.github.io%2Fnefuda-1percent%2F">お店の人にXで知らせる</a>
+  </section>
+  <section class="out" aria-label="できあがり"><div id="sheets"></div></section>
+</main>
+<footer>
+  <h2>貼る前に</h2>
+  <dl>
+    <dt>1%にならない物</dt><dd>お酒、店内で食べる物、ケータリングは10%のまま。花・苗・種・割り箸など、食品でない物も10%です。定期購読の新聞は8%のままです。定期の配達や通信販売には、4月以後も8%が続く場合があります。</dd>
+    <dt>いつ貼り替える?</dt><dd>原則は4月1日です。夜のうちに貼り替えられないなど、すぐに対応できない事情がある店は、レジとの違いが分かる貼り紙を出せば、2月1日から1%の値段を先に貼れます。8%の値札を5月31日まで残すこともできます。</dd>
+    <dt>税抜だけの値札</dt><dd>「100円+税」だけの表示は、この期間も認められません。</dd>
+    <dt>レジと1円ずれる</dt><dd>値札は1品ずつ端数を処理します。まとめて税を計算するレジでは、合計が数円変わることがあります。</dd>
+    <dt>店内と持ち帰りがある店</dt><dd>持ち帰りの値段だけを貼るなら、店内で食べると値段が変わることも掲示してください。</dd>
+    <dt>値段の決め方</dt><dd>本体の価格は店が決めます。ここでは、本体の価格を変えない場合の値段を出しています。</dd>
+  <dt>貼り紙の文</dt><dd>4月からの文は、国税庁の例をもとにしています。2〜3月に先に貼る時の文は公式の例が見つからなかったので、その例を裏返して作りました。</dd>
+  </dl>
+  <p>元にした資料: <a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-03.pdf">国税庁のQ&amp;A(令和8年12月改訂)</a>問1-1、1-6、3-11、<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/qa/03-01.pdf">個別事例編</a>問7、14、121、<a href="https://www.mof.go.jp/tax_policy/summary/consumption/a_001.htm">財務省の総額表示の説明</a>、<a href="https://www.jftc.go.jp/shouhizei/shouhizei_qa.html">公正取引委員会のQ&amp;A</a>。2026年12月29日に確かめました。国のページではありません。迷う時は国税庁の窓口 0120-205-553(平日9時〜17時)へ。</p>
+  <p><a href="https://github.com/neconeco0306/nefuda-1percent">中身のコード</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
